@@ -93,7 +93,25 @@ context = {
 }
 ```
 
-Fusions can be discounted by indexing a number to the final joker's key in `G.GAME.fujo_fusion_discount` for a flat discount in dollars, or `G.GAME.fujo_fusion_discountpercent` for a percentage discount. Alternately, index at the `universal` key for a discount that applies to all fusions. (Decimals always round down; minimum $1 after all discounts.)
+Fusions can be discounted by indexing a number to the final joker's key in `G.GAME.fujo_fusion_discount` for a flat discount in dollars, or `G.GAME.fujo_fusion_discountpercent` for a percentage discount. Alternately, index at the `universal` key for a discount that applies to all fusions.
+
+Additionally, fusion calls another calculation to see if any game objects want to affect the discount:
+```lua
+context = {
+  fusion_discount = true, --Boolean to flag this context
+  target_card = string, --Key of the Joker that's about to get created
+  base_amt = number --How much the fusion cost before any discounts
+}
+
+return {
+  add = integer, --Add this many dollars to the price.
+  subtract = integer, --Or subtract.
+  addpct = number, --Multiply the price to increase it by this value (e.g. if addpct = 0.25 then multiply by 1.25)
+  subtractpct = number --Or multiply to subtract (if subtractpct = 0.25 then multiply by 0.75)
+}
+```
+
+Flat changes are applied before percentages, key-specific changes before universal ones, and the final result is rounded down to the next dollar, minimum $1.
 
 Fusion recipes add the [attributes](https://docs.smods.dev/Game%20Objects/SMODS.Attributes/) `fusion_ingredient` to their components, and `fusion_result` to their results. Use this info however you see fit!
 
