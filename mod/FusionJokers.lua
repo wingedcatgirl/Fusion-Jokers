@@ -238,6 +238,39 @@ function FusionJokers.fusions:add_fusion(joker1, carry_stat1, extra1, joker2, ca
 	end
 end
 
+---Calculate the cost of fusing a Joker
+---@param key string Key of the Joker to be created via fusion
+---@param amt number Base cost
+---@return integer amt Cost after discounts
+function FusionJokers.get_fusion_discount(key, amt)
+	local calc = {}
+	SMODS.calculate_context({fusion_discount = true, target_card = key, base_amt = amt}, calc)
+	local add, multiply = 0,1
+	for i,area in ipairs(calc) do
+		for kk,flags in pairs(area or {}) do
+			add = add + (flags.add or 0)
+			add = add - (flags.subtract or 0)
+			multiply = multiply * (1 + (flags.addpct or 0))
+			multiply = multiply * (1 - (flags.subtractpct or 0))
+		end
+	end
+
+	if G.GAME.fujo_fusion_discount then
+		amt = amt - (G.GAME.fujo_fusion_discount[key] or 0)
+		amt = amt - (G.GAME.fujo_fusion_discount.universal or 0)
+		amt = amt + add
+	end
+	if G.GAME.fujo_fusion_discountpercent then
+		amt = amt * (1 - (G.GAME.fujo_fusion_discountpercent[key] or 0))
+		amt = amt * (1 - (G.GAME.fujo_fusion_discountpercent.universal or 0))
+		amt = amt * multiply
+	end
+
+	amt = math.max(math.floor(amt), 1)
+
+	return amt
+end
+
 local atpref = SMODS.add_to_pool
 SMODS.add_to_pool = function (prototype_obj, args)
 	if not G.P_CENTERS[(prototype_obj or {}).key or ""] then return atpref(prototype_obj, args) end
@@ -455,19 +488,7 @@ function Card:get_card_fusion(debug)
 		dprint(result.blocked and "Result is blocked when it shouldn't be??" or "Result is not blocked (this is correct)")
 	end
 	if type(result.cost) == type(0) then
-		if G.GAME.fujo_fusion_discount then
-			if G.GAME.fujo_fusion_discount[result.result_joker] then
-				result.cost = result.cost - G.GAME.fujo_fusion_discount[result.result_joker]
-			end
-			result.cost = result.cost - (G.GAME.fujo_fusion_discount.universal or 0)
-		end
-		if G.GAME.fujo_fusion_discountpercent then
-			if G.GAME.fujo_fusion_discountpercent[result.result_joker] then
-				result.cost = result.cost * (1 - G.GAME.fujo_fusion_discountpercent[result.result_joker])
-			end
-			result.cost = result.cost * (1 - (G.GAME.fujo_fusion_discountpercent.universal or 0))
-		end
-		result.cost = math.max(math.floor(result.cost), 1)
+		result.cost = FusionJokers.get_fusion_discount(result.name, result.cost)
 	end
     return result
 end
