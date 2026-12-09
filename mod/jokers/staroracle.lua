@@ -60,7 +60,7 @@ SMODS.Joker {
     calculate = function(self, card, context)
         if context.individual and
         context.cardarea == G.play and
-        context.other_card:is_suit('Stars') and
+        context.other_card:is_suit('six_Stars') and
         #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit and
         SMODS.pseudorandom_probability(card, 'starruby', 1, card.ability.extra.odds, 'starruby') then
             G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
