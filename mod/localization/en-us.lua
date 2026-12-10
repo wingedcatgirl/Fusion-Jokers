@@ -61,8 +61,8 @@ return {
 			["j_fuse_dynamic_duo"] = {
 				["name"] = "Dynamic Duo",
 				["text"] = {
-                    "Played {C:attention}number{} cards give {C:mult}+#1#{} Mult ",
-                    "and {C:chips}+#2#{} Chips when scored.",
+                    "Played {C:red}even{} or {C:blue}odd{} cards give",
+                    "{C:mult}+#1#{} Mult and {C:chips}+#2#{} Chips when scored.",
                     "{C:inactive}(#3# + #4#)",
 				},
 			},

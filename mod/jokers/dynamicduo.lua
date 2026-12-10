@@ -43,7 +43,7 @@ SMODS.Joker {
     end,
     calculate = function(self, card, context)
         if context.individual and context.cardarea == G.play and
-		not context.other_card:is_face() and not SMODS.has_no_rank(context.other_card) then
+		context.other_card:is_numbercard() then
 			return {
 				mult = card.ability.extra.mult,
 				chips = card.ability.extra.chips,

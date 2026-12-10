@@ -794,6 +794,16 @@ end
 
 -- end
 
+function Card:is_numbercard(bypass_debuff)
+    if self.debuff and not bypass_debuff then return false end
+    if SMODS.has_no_rank(self) then return false end
+    local id = self:get_id()
+    local rank = SMODS.Ranks[self.base.value]
+    if rank.number then return true end
+	if rank.face then return false end
+    if id > 0 then return true end
+end
+
 SMODS.current_mod.reset_game_globals = function (init)
 	if init then
 		G.jokers.config.highlighted_limit = math.max(G.jokers.config.highlighted_limit, 1e300)
